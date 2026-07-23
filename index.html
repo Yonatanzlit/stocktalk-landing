@@ -480,31 +480,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;color:var(--muted);f
   </div>
 </header>
 
-<!-- ============ PROBLEM ============ -->
-<section class="problem">
-  <div class="wrap">
-    <div class="sect-head">
-      <p class="eyebrow">The spreadsheet problem</p>
-      <h2>You’re holding money you can’t see.</h2>
-      <p class="lede">Most product businesses run on a sheet that’s months behind. It can store what you own — it just can’t tell you anything about it.</p>
-    </div>
-    <div class="plist">
-      <div class="pitem">
-        <div class="q">“What’s actually sitting still?”</div>
-        <div class="a">A sheet has no idea what moved. You find dead stock by remembering it.</div>
-      </div>
-      <div class="pitem">
-        <div class="q">“What’s this worth right now?”</div>
-        <div class="a">Quantity × price across hundreds of rows, recalculated by hand every time.</div>
-      </div>
-      <div class="pitem">
-        <div class="q">“Who’d buy the surplus?”</div>
-        <div class="a">Your overstock is someone else’s shortage — but no sheet has ever introduced you.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ============ HOW ============ -->
 <section id="how">
   <div class="wrap">
@@ -537,8 +512,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;color:var(--muted);f
 
 <!-- ============ THE INVERSION ============ -->
 <section class="spot" id="approve">
-  <div class="wrap spot-grid">
-    <div>
+  <div class="wrap">
+    <div style="max-width:760px">
       <p class="eyebrow">The part that matters</p>
       <h2>An agent that can change things — but never on its own.</h2>
       <p class="lede" style="margin-top:20px">
@@ -550,46 +525,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;color:var(--muted);f
         <div><span class="tick">02</span><span><b>You see the numbers first.</b> What changes, what it costs, and what stays private, itemised before you tap.</span></div>
         <div><span class="tick">03</span><span><b>Validated before it applies.</b> Bad quantities, bad prices and unknown fields are rejected, not written.</span></div>
         <div><span class="tick">04</span><span><b>It never messages anyone for you.</b> In a negotiation it can draft an opener into your input — you edit and send it.</span></div>
-      </div>
-    </div>
-    <div class="stage">
-      <div class="device" style="width:min(300px,84vw)" role="img" aria-label="A proposal card asking to add a new item, showing quantity, price and privacy, with Cancel and Confirm buttons.">
-        <div class="screen">
-          <div class="sbar"><span>9:41</span><span class="r"><i></i><i></i><i></i><span class="bat"></span></span></div>
-          <div class="sview">
-            <p class="s-eyebrow">Stock Talk Agent</p>
-            <h2 class="s-title">Ask your inventory</h2>
-            <div class="thread" style="margin-top:12px">
-              <div class="bub me">Add 40 rack shelves at £62</div>
-              <div class="bub ag">
-                <div class="ag-tag">Stock Talk Agent</div>
-                Ready — nothing is saved until you confirm.
-              </div>
-              <div class="prop">
-                <div class="tag"><span>⚑</span> Needs your confirmation</div>
-                <div class="pt">Add Rack shelf 1U to inventory</div>
-                <dl>
-                  <div><dt>Quantity</dt><dd>40 units</dd></div>
-                  <div><dt>Unit price</dt><dd>£62.00</dd></div>
-                  <div><dt>Line value</dt><dd>£2,480.00</dd></div>
-                  <div><dt>Visibility</dt><dd>Private</dd></div>
-                </dl>
-                <div class="acts">
-                  <span class="pbtn no">Cancel</span>
-                  <span class="pbtn yes">Confirm</span>
-                </div>
-              </div>
-            </div>
-            <div class="s-comp"><span class="ph">Ask about your stock…</span><span class="s-send">↑</span></div>
-            <div class="s-tabs">
-              <span class="s-tab on"><i>◈</i>Agent</span>
-              <span class="s-tab"><i>▤</i>Inventory</span>
-              <span class="s-tab"><i>◎</i>Market</span>
-              <span class="s-tab"><i>✉</i>Messages</span>
-              <span class="s-tab"><i>◐</i>Profile</span>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -617,22 +552,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;color:var(--muted);f
       <div class="f">
         <div class="ic">✉</div>
         <h3>Negotiate in private</h3>
-        <p>Talk price and terms in a one-to-one thread with the other business. Only the two of you can read it.</p>
-      </div>
-      <div class="f">
-        <div class="ic">◈</div>
-        <h3>Stuck on the opener?</h3>
-        <p>Tap once and the agent drafts a professional message into your input. You edit it and send it yourself.</p>
-      </div>
-      <div class="f">
-        <div class="ic">▤</div>
-        <h3>Post what you need</h3>
-        <p>Tell an industry group what you’re looking for, with quantity and a maximum budget, and let members come to you.</p>
-      </div>
-      <div class="f">
-        <div class="ic">◳</div>
-        <h3>Track anything physical</h3>
-        <p>Diamonds, property, electronics, licences — preset fields per category plus unlimited custom attributes and photos.</p>
+        <p>Talk price and terms in a one-to-one thread with the other business. Only the two of you can read it — and the agent can draft your opener.</p>
       </div>
     </div>
   </div>
@@ -653,10 +573,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;color:var(--muted);f
           <li><i>✓</i> Import CSV files and supplier PDFs up to 12 MB</li>
           <li><i>✓</i> Answer questions about your own records in plain language</li>
           <li><i>✓</i> Add, update, remove and list items — after you confirm each one</li>
-          <li><i>✓</i> Track photos, custom fields and per-category presets</li>
-          <li><i>✓</i> Show products, total units and estimated value at a glance</li>
           <li><i>✓</i> List a chosen number of units to industry groups</li>
-          <li><i>✓</i> Private buyer–seller threads, updating in realtime</li>
+          <li><i>✓</i> Private, realtime buyer–seller threads</li>
           <li><i>✓</i> Work with no account, storing your inventory on-device</li>
         </ul>
       </div>
@@ -664,13 +582,11 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;color:var(--muted);f
         <h3>It doesn’t — yet</h3>
         <ul>
           <li><i>—</i> Sync with Shopify, Amazon, QuickBooks or any ERP</li>
-          <li><i>—</i> Scan barcodes, or take photos in-app (library only)</li>
-          <li><i>—</i> Send low-stock alerts or push notifications</li>
-          <li><i>—</i> Handle payments, invoices, offers or checkout</li>
+          <li><i>—</i> Scan barcodes or take photos in-app (library only)</li>
+          <li><i>—</i> Send alerts, or handle payments and checkout</li>
           <li><i>—</i> Support teams, staff logins or roles</li>
           <li><i>—</i> Read Excel files — export to CSV first</li>
-          <li><i>—</i> Chart trends, forecast demand or set reorder points</li>
-          <li><i>—</i> Convert between currencies (each is tracked separately)</li>
+          <li><i>—</i> Chart trends or convert between currencies</li>
         </ul>
       </div>
     </div>
