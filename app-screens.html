@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Talk — Product Surface Review</title>
+<style>
+/* ============================================================
+   STOCK TALK — full product surface, redesigned
+   Palette is taken verbatim from src/theme.ts (canonical system).
+   Type: system sans for UI, ui-monospace for all data/labels —
+   an inventory app is a ledger, so figures get a ledger face.
+   ============================================================ */
+:root{
+  --bg:#F6F7F2; --surface:#FFFFFF; --surface-alt:#ECEFE7;
+  --ink:#17201B; --muted:#667069; --line:#DDE1DA;
+  --primary:#176B45; --primary-soft:#DDEFE5;
+  --accent:#E7684B; --accent-soft:#FBE7E0;
+  --warning:#B7791F; --danger:#B53C3C;
+
+  --page:#F6F7F2; --page-ink:#17201B; --page-muted:#667069;
+  --page-line:#DDE1DA; --page-card:#FFFFFF; --page-deep:#101512;
+
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+
+  --r-sm:4px; --r-md:8px; --r-round:999px;
+  --shadow:0 2px 8px rgba(23,32,27,.08);
+  --shadow-lift:0 18px 44px -18px rgba(23,32,27,.34);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --page:#0E1310; --page-ink:#EAEFE9; --page-muted:#94A099;
+         --page-line:#242D27; --page-card:#151B17; --page-deep:#EAEFE9; }
+}
+:root[data-theme="dark"]{ --page:#0E1310; --page-ink:#EAEFE9; --page-muted:#94A099;
+         --page-line:#242D27; --page-card:#151B17; --page-deep:#EAEFE9; }
+:root[data-theme="light"]{ --page:#F6F7F2; --page-ink:#17201B; --page-muted:#667069;
+         --page-line:#DDE1DA; --page-card:#FFFFFF; --page-deep:#101512; }
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--page); color:var(--page-ink);
+  font-family:var(--sans); font-size:16px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* ---------- page masthead ---------- */
+.masthead{border-bottom:1px solid var(--page-line);padding:56px 0 32px}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--primary);margin:0 0 18px;
+  display:flex;align-items:center;gap:10px;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--page-line)}
+h1{
+  font-size:clamp(34px,6vw,60px);line-height:1.02;letter-spacing:-.033em;
+  font-weight:800;margin:0 0 18px;text-wrap:balance;max-width:16ch;
+}
+h1 em{font-style:normal;color:var(--primary)}
+.lede{font-size:clamp(16px,2.1vw,19px);color:var(--page-muted);max-width:62ch;margin:0}
+
+.legend{display:flex;flex-wrap:wrap;gap:26px;margin-top:34px;padding-top:26px;border-top:1px solid var(--page-line)}
+.swatch{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;color:var(--page-muted)}
+.chip-color{width:26px;height:26px;border-radius:var(--r-sm);border:1px solid rgba(23,32,27,.14)}
+
+/* ---------- section headers ---------- */
+.sect{padding:64px 0 8px}
+.sect-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.sect-num{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.1em}
+h2{font-size:clamp(22px,3.4vw,31px);letter-spacing:-.02em;font-weight:750;margin:0}
+.sect-note{color:var(--page-muted);max-width:66ch;margin:10px 0 0;font-size:15px}
+
+/* ---------- plate grid ---------- */
+.plates{
+  display:grid;gap:44px 30px;margin:38px 0 0;padding:0;list-style:none;
+  grid-template-columns:repeat(auto-fill,minmax(288px,1fr));
+}
+.plate{margin:0;min-width:0}
+.plate-cap{display:flex;align-items:baseline;gap:9px;margin:0 0 12px}
+.plate-no{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.08em}
+.plate-name{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.plate-route{font-family:var(--mono);font-size:11px;color:var(--page-muted);margin-left:auto}
+.plate-fix{
+  margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--page-muted);
+  padding-left:13px;border-left:2px solid var(--primary-soft);
+}
+.plate-fix b{color:var(--page-ink);font-weight:650}
+
+/* ============================================================
+   DEVICE — the app is light-only (userInterfaceStyle:"light"),
+   so screens stay light in both page themes. Deliberate.
+   ============================================================ */
+.device{
+  position:relative;background:#0C110E;border-radius:32px;padding:8px;
+  box-shadow:var(--shadow-lift);
+}
+.screen{
+  position:relative;background:var(--bg);border-radius:25px;overflow:hidden;
+  height:602px;display:flex;flex-direction:column;
+  color:var(--ink);font-size:13px;
+}
+.statusbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 20px 5px;font-family:var(--mono);font-size:10px;
+  color:var(--ink);letter-spacing:.02em;flex:none;
+}
+.statusbar .dots{display:flex;gap:3px;align-items:center}
+.statusbar .dots i{width:3px;height:3px;border-radius:50%;background:var(--ink);display:block}
+.statusbar .bat{width:17px;height:8px;border:1px solid var(--ink);border-radius:2px;position:relative;opacity:.85}
+.statusbar .bat::after{content:"";position:absolute;inset:1.5px;right:5px;background:var(--ink);border-radius:1px}
+
+.view{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:0 16px}
+.view.flush{padding:0}
+
+/* app header block */
+.aheader{padding:6px 0 12px;flex:none}
+.aeyebrow{
+  font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--primary);margin:0 0 5px;
+}
+.atitle{font-size:21px;font-weight:780;letter-spacing:-.02em;margin:0;line-height:1.15}
+.asub{color:var(--muted);font-size:12px;margin:4px 0 0;line-height:1.4}
+.arow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+
+/* buttons */
+.btn{
+  min-height:38px;border-radius:var(--r-md);display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;font-size:13px;font-weight:700;padding:0 14px;
+  background:var(--primary);color:#fff;border:0;width:100%;letter-spacing:-.005em;
+}
+.btn.tall{min-height:46px;font-size:14px}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.coral{background:var(--accent)}
+.btn.soft{background:var(--primary-soft);color:var(--primary)}
+.iconbtn{
+  width:34px;height:34px;border-radius:var(--r-md);background:var(--primary);
+  color:#fff;display:grid;place-items:center;flex:none;font-size:17px;font-weight:600;line-height:1;
+}
+.iconbtn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+
+/* stat tiles — unified to brand palette (was hardcoded blue/teal/amber) */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:9px 8px}
+.stat .ic{width:22px;height:22px;border-radius:var(--r-sm);display:grid;place-items:center;margin-bottom:7px;font-size:11px}
+.stat .val{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.stat .lab{font-size:9.5px;color:var(--muted);margin-top:3px;font-weight:550;line-height:1.25}
+
+/* search + chips */
+.search{
+  display:flex;align-items:center;gap:7px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-md);padding:9px 11px;
+  color:var(--muted);font-size:12px;flex:none;
+}
+.chips{display:flex;gap:6px;overflow:hidden;flex:none;padding:1px 0}
+.chip{
+  border:1px solid var(--line);background:var(--surface);border-radius:var(--r-round);
+  padding:5px 11px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;
+}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* generic scroll body */
+.body{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:9px;padding-bottom:8px}
+.mask{
+  -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 82%,transparent 100%);
+}
+
+/* inventory card */
+.icard{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  display:flex;gap:10px;padding:9px;align-items:stretch;flex:none;
+}
+.ithumb{
+  width:52px;height:52px;border-radius:var(--r-sm);flex:none;position:relative;
+  display:grid;place-items:center;font-size:18px;
+}
+.qbadge{
+  position:absolute;left:3px;bottom:3px;border-radius:5px;padding:2px 5px;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;color:#fff;
+  font-variant-numeric:tabular-nums;
+}
+.imeta{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.iname{font-size:13px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.icat{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.ifoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.iprice{font-family:var(--mono);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.iprice span{color:var(--muted);font-weight:400;font-size:10px}
+
+/* privacy/state pill — inventory is private by default; make that visible */
+.pill{
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;padding:3px 7px;border-radius:var(--r-round);
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.pill.private{background:var(--surface-alt);color:var(--muted)}
+.pill.listed{background:var(--accent-soft);color:#B14A31}
+.pill.synced{background:var(--primary-soft);color:var(--primary)}
+
+/* chat / agent */
+.transcript{flex:1;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.bubble{max-width:84%;padding:9px 11px;border-radius:var(--r-md);font-size:12.5px;line-height:1.45}
+.bubble.me{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:var(--r-sm)}
+.bubble.them{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:var(--r-sm)}
+.bubble.agent{align-self:flex-start;background:var(--primary-soft);border-bottom-left-radius:var(--r-sm)}
+.agent-tag{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--primary);font-weight:700;margin-bottom:4px;
+}
+.ctxstrip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--surface-alt);border-radius:var(--r-md);padding:8px 10px;
+  font-family:var(--mono);font-size:10px;color:var(--muted);flex:none;
+  font-variant-numeric:tabular-nums;
+}
+.composer{
+  display:flex;align-items:center;gap:7px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-md);padding:6px 6px 6px 11px;flex:none;
+}
+.composer .ph{flex:1;color:var(--muted);font-size:12px}
+.send{width:30px;height:30px;border-radius:var(--r-sm);background:var(--primary);color:#fff;display:grid;place-items:center;flex:none;font-size:13px}
+
+/* proposal card — the product's core idea, given its own unmistakable pattern */
+.proposal{
+  background:var(--surface);border:1.5px solid var(--accent);border-radius:var(--r-md);
+  padding:11px;flex:none;box-shadow:0 3px 14px -6px rgba(231,104,75,.5);
+}
+.proposal .ptag{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;display:flex;align-items:center;gap:5px;margin-bottom:7px;
+}
+.proposal .ptitle{font-size:13px;font-weight:750;letter-spacing:-.01em;line-height:1.3}
+.ptable{margin:8px 0 10px;border-top:1px solid var(--line)}
+.ptable div{
+  display:flex;justify-content:space-between;gap:10px;padding:5px 0;
+  border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10.5px;
+  font-variant-numeric:tabular-nums;
+}
+.ptable dt{color:var(--muted)}
+.ptable dd{margin:0;font-weight:700}
+.pacts{display:flex;gap:7px}
+.pacts .btn{flex:1}
+
+/* list rows */
+.row{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:10px;display:flex;gap:10px;align-items:center;flex:none;
+}
+.avatar{
+  width:36px;height:36px;border-radius:var(--r-round);flex:none;display:grid;place-items:center;
+  font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;
+}
+.rmeta{flex:1;min-width:0}
+.rname{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.rprev{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.rtime{font-family:var(--mono);font-size:9.5px;color:var(--muted);flex:none;align-self:flex-start}
+.unread{
+  background:var(--accent);color:#fff;border-radius:var(--r-round);min-width:17px;height:17px;
+  display:grid;place-items:center;font-family:var(--mono);font-size:9.5px;font-weight:700;flex:none;
+}
+
+/* notice strip */
+.notice{
+  background:var(--surface-alt);border-radius:var(--r-md);padding:9px 11px;
+  font-size:11px;color:var(--muted);line-height:1.45;flex:none;
+}
+.notice b{color:var(--ink);font-weight:650}
+
+/* forms */
+.field{flex:none}
+.flabel{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.finput{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:10px 11px;font-size:12.5px;color:var(--ink);
+}
+.finput.ph{color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+/* section header inside app */
+.shead{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:none;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+}
+
+/* tab bar */
+.tabbar{
+  display:flex;background:var(--surface);border-top:1px solid var(--line);
+  padding:7px 4px 9px;flex:none;
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:9px;font-weight:600}
+.tab .ti{width:19px;height:19px;display:grid;place-items:center;font-size:14px;line-height:1}
+.tab.on{color:var(--primary)}
+.tab.on .ti{position:relative}
+.homebar{height:4px;width:106px;background:var(--ink);opacity:.22;border-radius:99px;margin:5px auto 7px}
+
+/* onboarding hero */
+.obhero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-bottom:8px}
+.mark{
+  width:54px;height:54px;border-radius:14px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-size:25px;
+}
+.obtitle{font-size:29px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0}
+.obtitle span{color:var(--accent)}
+.obfeat{display:flex;gap:10px;align-items:flex-start}
+.obfeat .fi{width:30px;height:30px;border-radius:var(--r-md);background:var(--primary-soft);display:grid;place-items:center;flex:none;font-size:14px}
+.obfeat h4{margin:0;font-size:13px;font-weight:700;letter-spacing:-.01em}
+.obfeat p{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.4}
+
+/* detail screens */
+.hero-img{height:132px;border-radius:var(--r-md);display:grid;place-items:center;font-size:44px;flex:none}
+.dtitle{font-size:19px;font-weight:780;letter-spacing:-.02em;line-height:1.15;margin:0}
+.attrs{border-top:1px solid var(--line);flex:none}
+.attrs div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:11.5px}
+.attrs dt{color:var(--muted);font-family:var(--mono);font-size:10px}
+.attrs dd{margin:0;font-weight:650;font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums}
+
+/* market group card */
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:11px;flex:none}
+.gtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gname{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.gmeta{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.gmatch{background:var(--accent-soft);color:#B14A31;border-radius:var(--r-round);padding:3px 8px;font-family:var(--mono);font-size:9px;font-weight:700;white-space:nowrap}
+
+/* profile */
+.plogo{width:56px;height:56px;border-radius:var(--r-md);display:grid;place-items:center;font-size:24px;flex:none}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:none}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px}
+.metric .val{font-family:var(--mono);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.metric .lab{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* changelog */
+.changelog{margin:26px 0 0;border-top:1px solid var(--page-line)}
+.cl-item{
+  display:grid;grid-template-columns:minmax(0,26ch) 1fr;gap:20px;
+  padding:17px 0;border-bottom:1px solid var(--page-line);align-items:start;
+}
+.cl-item h3{margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+.cl-item p{margin:0;color:var(--page-muted);font-size:14px;line-height:1.55}
+.cl-item p code{
+  font-family:var(--mono);font-size:12px;background:var(--surface-alt);
+  color:#0F4C31;padding:1.5px 5px;border-radius:var(--r-sm);
+}
+@media (prefers-color-scheme:dark){.cl-item p code{background:#1B241E;color:#7FC7A2}}
+:root[data-theme="dark"] .cl-item p code{background:#1B241E;color:#7FC7A2}
+:root[data-theme="light"] .cl-item p code{background:var(--surface-alt);color:#0F4C31}
+@media (max-width:640px){.cl-item{grid-template-columns:1fr;gap:6px}}
+
+footer{padding:52px 0 66px;color:var(--page-muted);font-size:13px;border-top:1px solid var(--page-line);margin-top:56px}
+footer .mono{font-family:var(--mono);font-size:11.5px}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Stock Talk · Product surface review · 18 screens</p>
+    <h1>Every screen in the <em>app</em>, rebuilt on one system.</h1>
+    <p class="lede">
+      The full Stock Talk surface — onboarding through negotiation — redrawn against the palette in
+      <code style="font-family:var(--mono);font-size:.92em">src/theme.ts</code>. Every screen here mirrors a real
+      route and real in-app copy. Nothing depicts a feature the codebase doesn't have.
+    </p>
+    <div class="legend">
+      <span class="swatch"><i class="chip-color" style="background:#176B45"></i>primary #176B45</span>
+      <span class="swatch"><i class="chip-color" style="background:#E7684B"></i>accent #E7684B</span>
+      <span class="swatch"><i class="chip-color" style="background:#17201B"></i>ink #17201B</span>
+      <span class="swatch"><i class="chip-color" style="background:#ECEFE7"></i>surfaceAlt #ECEFE7</span>
+      <span class="swatch"><i class="chip-color" style="background:#DDEFE5"></i>primarySoft #DDEFE5</span>
+      <span class="swatch"><i class="chip-color" style="background:#F6F7F2"></i>bg #F6F7F2</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= ONBOARDING ================= -->
+<section class="sect">
+  <div class="wrap">
+    <div class="sect-head"><span class="sect-num">01</span><h2>Onboarding</h2></div>
+    <p class="sect-note">Two screens, then straight into the app. No account, no password — identity is an anonymous device session, so the copy never promises sign-in or cross-device access.</p>
+
+    <ul class="plates">
+
+      <!-- 01 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">01</span><span class="plate-name">Welcome</span><span class="plate-route">/onboarding</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="obhero">
+              <div class="mark">◳</div>
+              <div>
+                <h3 class="obtitle">Stock <span>Talk</span></h3>
+                <p class="asub" style="font-size:13.5px;margin-top:7px">Your inventory, ready to answer.</p>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:13px;margin-top:4px">
+                <div class="obfeat">
+                  <div class="fi">◈</div>
+                  <div><h4>Ask your stock</h4><p>Find gaps, value, and opportunities.</p></div>
+                </div>
+                <div class="obfeat">
+                  <div class="fi">⇄</div>
+                  <div><h4>Negotiate</h4><p>Open a private thread with the other business.</p></div>
+                </div>
+                <div class="obfeat">
+                  <div class="fi">▤</div>
+                  <div><h4>Start from your spreadsheet</h4><p>Import a CSV and review before anything is added.</p></div>
+                </div>
+              </div>
+            </div>
+            <button class="btn tall">Set up my business</button>
+            <p style="text-align:center;font-size:10.5px;color:var(--muted);margin:9px 0 12px">
+              No account needed — your inventory stays on this device.
+            </p>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> replaced the overstated “Let your agent start the conversation” (no user-facing toggle exists) with the shipped behaviour, and added the import promise plus an on-device disclosure — the honest answer to “do I have to sign up?”</p>
+      </li>
+
+      <!-- 02 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">02</span><span class="plate-name">Business setup</span><span class="plate-route">/onboarding</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <p class="aeyebrow">Step 2 of 2</p>
+              <h3 class="atitle">Tell us about your business</h3>
+              <p class="asub">This helps the agent understand how to organize and describe your inventory.</p>
+            </div>
+            <div class="body" style="gap:13px">
+              <div class="field">
+                <div class="flabel">Business name</div>
+                <div class="finput">Northline Supply</div>
+              </div>
+              <div class="field">
+                <div class="flabel">What do you stock?</div>
+                <div class="chips" style="flex-wrap:wrap;gap:6px">
+                  <span class="chip on">Electronics</span>
+                  <span class="chip">Diamonds</span>
+                  <span class="chip">Real Estate</span>
+                  <span class="chip">Other</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="flabel">Contact email <span style="text-transform:none;letter-spacing:0">— optional</span></div>
+                <div class="finput ph">you@business.com</div>
+              </div>
+              <div class="notice">Buyers only see this once <b>you</b> message them. Your inventory stays private until you list it.</div>
+            </div>
+            <button class="btn tall">Open Stock Talk</button>
+            <div class="homebar"></div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> marked email optional (it isn’t required to proceed) and added a step counter, so the form reads as two fields and a finish line rather than an open-ended signup.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= AGENT ================= -->
+<section class="sect">
+  <div class="wrap">
+    <div class="sect-head"><span class="sect-num">02</span><h2>Agent</h2></div>
+    <p class="sect-note">The home tab and the product’s core idea: the agent reads your real records, and every write comes back as a proposal you confirm. That confirm-step is the differentiator, so it gets the strongest visual pattern on the whole surface.</p>
+
+    <ul class="plates">
+
+      <!-- 03 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">03</span><span class="plate-name">Agent — first run</span><span class="plate-route">/agent</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <p class="aeyebrow">Stock Talk Agent</p>
+              <h3 class="atitle">Ask your inventory</h3>
+            </div>
+            <div class="ctxstrip"><span>0 items · 0 units available to the agent</span><span style="color:var(--primary);font-size:13px">⤓</span></div>
+            <div class="body" style="justify-content:center;text-align:center;gap:13px">
+              <div style="width:46px;height:46px;border-radius:var(--r-md);background:var(--primary-soft);display:grid;place-items:center;font-size:20px;margin:0 auto">◳</div>
+              <div>
+                <div style="font-size:15px;font-weight:750;letter-spacing:-.015em">Bring in your stock first</div>
+                <p style="font-size:11.5px;color:var(--muted);margin:5px 0 0;line-height:1.45">
+                  Import a CSV or supplier PDF, or add one item by hand. The agent answers from your real records.
+                </p>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-top:2px">
+                <button class="btn">Import CSV or PDF</button>
+                <button class="btn ghost">Add an item manually</button>
+              </div>
+            </div>
+            <div class="composer"><span class="ph">Ask about your stock…</span><span class="send">↑</span></div>
+            <div class="tabbar" style="margin:9px -16px 0">
+              <span class="tab on"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> the cold-start screen used to show suggestion chips that fail against an empty inventory. It now states the one thing that must happen first and offers both routes in — the empty state does a job instead of decorating.</p>
+      </li>
+
+      <!-- 04 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">04</span><span class="plate-name">Agent — answering</span><span class="plate-route">/agent</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader" style="padding-bottom:9px">
+              <p class="aeyebrow">Stock Talk Agent</p>
+              <h3 class="atitle">Ask your inventory</h3>
+            </div>
+            <div class="ctxstrip"><span>34 items · 1,208 units available to the agent</span><span style="color:var(--primary);font-size:13px">⤓</span></div>
+            <div class="transcript mask" style="margin-top:9px">
+              <div class="bubble me">What’s sitting still and what’s it worth?</div>
+              <div class="bubble agent">
+                <div class="agent-tag">Stock Talk Agent</div>
+                Nine items haven’t moved since you imported them on 12 Mar. Together they’re
+                <b>£18,420</b> of your <b>£61,300</b> estimated value — about 30%.
+                <div style="margin-top:7px;border-top:1px solid rgba(23,32,27,.1);padding-top:6px;font-family:var(--mono);font-size:10.5px;font-variant-numeric:tabular-nums;line-height:1.7">
+                  Cat6 patch cable, 300 m &nbsp;·&nbsp; £4,100<br>
+                  USB-C hub, 8-port &nbsp;·&nbsp; £3,880<br>
+                  Rack shelf 1U &nbsp;·&nbsp; £2,940
+                </div>
+              </div>
+              <div class="bubble me">List the cable in Market</div>
+            </div>
+            <div class="chips" style="margin:8px 0">
+              <span class="chip">What is low in stock?</span>
+              <span class="chip">Summarize value</span>
+            </div>
+            <div class="composer"><span class="ph">Ask about your stock…</span><span class="send">↑</span></div>
+            <div class="tabbar" style="margin:9px -16px 0">
+              <span class="tab on"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> agent answers now render figures in the mono/tabular face so numbers align and scan as data. The context strip is always visible, so you can see exactly how much stock the answer was drawn from.</p>
+      </li>
+
+      <!-- 05 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">05</span><span class="plate-name">Agent — write proposal</span><span class="plate-route">/agent</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader" style="padding-bottom:9px">
+              <p class="aeyebrow">Stock Talk Agent</p>
+              <h3 class="atitle">Ask your inventory</h3>
+            </div>
+            <div class="transcript mask">
+              <div class="bubble me">List 12 units of the Cat6 cable at £14 each</div>
+              <div class="bubble agent">
+                <div class="agent-tag">Stock Talk Agent</div>
+                Ready when you are — nothing is public until you confirm.
+              </div>
+              <div class="proposal">
+                <div class="ptag"><span>⚑</span> Needs your confirmation</div>
+                <div class="ptitle">List 12 units of Cat6 patch cable in Market</div>
+                <dl class="ptable">
+                  <div><dt>Units public</dt><dd>12 of 300</dd></div>
+                  <div><dt>Unit price</dt><dd>£14.00</dd></div>
+                  <div><dt>Visible to</dt><dd>Electronics group</dd></div>
+                  <div><dt>Remaining private</dt><dd>288 units</dd></div>
+                </dl>
+                <div class="pacts">
+                  <button class="btn ghost">Cancel</button>
+                  <button class="btn coral">Confirm</button>
+                </div>
+              </div>
+            </div>
+            <div class="composer" style="margin-top:9px"><span class="ph">Ask about your stock…</span><span class="send">↑</span></div>
+            <div class="tabbar" style="margin:9px -16px 0">
+              <span class="tab on"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> the proposal card now itemises exactly what will change — including <b>what stays private</b> — before you confirm. Coral is reserved almost entirely for this one pattern, so “something needs my decision” is unmistakable and never competes with the green UI.</p>
+      </li>
+
+      <!-- 06 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">06</span><span class="plate-name">Agent — import review</span><span class="plate-route">/agent</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader" style="padding-bottom:9px">
+              <p class="aeyebrow">Stock Talk Agent</p>
+              <h3 class="atitle">Ask your inventory</h3>
+            </div>
+            <div class="transcript mask">
+              <div class="bubble them" style="font-family:var(--mono);font-size:11px">
+                ▤ spring-stock-2026.csv · 41 KB
+              </div>
+              <div class="bubble agent">
+                <div class="agent-tag">Stock Talk Agent</div>
+                Parsed on this device. I found 128 records and 3 columns I didn’t recognise —
+                I’ll keep those as custom fields.
+              </div>
+              <div class="proposal">
+                <div class="ptag"><span>⚑</span> Review before adding</div>
+                <div class="ptitle">Import 128 records from spring-stock-2026.csv</div>
+                <dl class="ptable">
+                  <div><dt>Records found</dt><dd>128</dd></div>
+                  <div><dt>Skipped rows</dt><dd>2 (no name)</dd></div>
+                  <div><dt>Custom fields</dt><dd>Bin, Lot, Supplier</dd></div>
+                  <div><dt>Added as</dt><dd>Private</dd></div>
+                </dl>
+                <div class="pacts">
+                  <button class="btn ghost">Cancel</button>
+                  <button class="btn coral">Add records</button>
+                </div>
+              </div>
+            </div>
+            <div class="composer" style="margin-top:9px"><span class="ph">Ask about your stock…</span><span class="send">↑</span></div>
+            <div class="tabbar" style="margin:9px -16px 0">
+              <span class="tab on"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> import used to confirm through a native OS alert that could only show a count. Moving it into the same proposal pattern surfaces skipped rows and unrecognised columns — the two things that silently corrupt a spreadsheet import.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= INVENTORY ================= -->
+<section class="sect">
+  <div class="wrap">
+    <div class="sect-head"><span class="sect-num">03</span><h2>Inventory</h2></div>
+    <p class="sect-note">Records, photos, per-category preset fields and unlimited custom attributes. Multi-currency is stored per item and deliberately never summed — when currencies mix, the tile says so instead of inventing a total.</p>
+
+    <ul class="plates">
+
+      <!-- 07 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">07</span><span class="plate-name">Inventory — cards</span><span class="plate-route">/inventory</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <div class="arow">
+                <div><p class="aeyebrow">Stock Talk</p><h3 class="atitle">Inventory</h3></div>
+                <span class="iconbtn">+</span>
+              </div>
+            </div>
+            <div class="stats">
+              <div class="stat">
+                <div class="ic" style="background:var(--primary-soft);color:var(--primary)">▤</div>
+                <div class="val">34</div><div class="lab">Products</div>
+              </div>
+              <div class="stat">
+                <div class="ic" style="background:var(--surface-alt);color:var(--ink)">≡</div>
+                <div class="val">1,208</div><div class="lab">Total stock</div>
+              </div>
+              <div class="stat">
+                <div class="ic" style="background:var(--accent-soft);color:var(--accent)">£</div>
+                <div class="val">61.3k</div><div class="lab">Est. value</div>
+              </div>
+            </div>
+            <div class="search" style="margin-top:9px">◌ <span>Search name, SKU, or detail</span></div>
+            <div class="chips" style="margin-top:8px">
+              <span class="chip on">All</span><span class="chip">Electronics</span><span class="chip">Diamonds</span><span class="chip">Other</span>
+            </div>
+            <div class="body mask" style="margin-top:9px">
+              <div class="icard">
+                <div class="ithumb" style="background:var(--primary-soft);color:var(--primary)">▦
+                  <span class="qbadge" style="background:var(--primary)">300</span>
+                </div>
+                <div class="imeta">
+                  <div>
+                    <div class="iname">Cat6 patch cable, 300 m</div>
+                    <div class="icat" style="color:var(--primary)">Electronics</div>
+                  </div>
+                  <div class="ifoot">
+                    <span class="iprice">£14.00 <span>/ unit</span></span>
+                    <span class="pill listed">12 listed</span>
+                  </div>
+                </div>
+              </div>
+              <div class="icard">
+                <div class="ithumb" style="background:var(--accent-soft);color:var(--accent)">◆
+                  <span class="qbadge" style="background:var(--accent)">6</span>
+                </div>
+                <div class="imeta">
+                  <div>
+                    <div class="iname">Round brilliant diamond</div>
+                    <div class="icat" style="color:var(--accent)">Diamonds</div>
+                  </div>
+                  <div class="ifoot">
+                    <span class="iprice">£2,480 <span>/ ct</span></span>
+                    <span class="pill private">Private</span>
+                  </div>
+                </div>
+              </div>
+              <div class="icard">
+                <div class="ithumb" style="background:var(--surface-alt);color:var(--muted)">▣
+                  <span class="qbadge" style="background:var(--muted)">48</span>
+                </div>
+                <div class="imeta">
+                  <div>
+                    <div class="iname">USB-C hub, 8-port</div>
+                    <div class="icat" style="color:var(--muted)">Electronics</div>
+                  </div>
+                  <div class="ifoot">
+                    <span class="iprice">£80.80 <span>/ unit</span></span>
+                    <span class="pill private">Private</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tabbar" style="margin:0 -16px">
+              <span class="tab"><span class="ti">◈</span>Agent</span>
+              <span class="tab on"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> stat tiles shipped hardcoded blue <code style="font-family:var(--mono)">#246BFD</code>, teal and amber that belong to no palette — now brand green/sage/coral. Every figure is tabular mono so columns align, and each card states <b>Private</b> or <b>N listed</b>, because “what of mine is public?” is the anxious question in a marketplace app.</p>
+      </li>
+
+      <!-- 08 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">08</span><span class="plate-name">Inventory — list view</span><span class="plate-route">/inventory</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <div class="arow">
+                <div><p class="aeyebrow">Stock Talk</p><h3 class="atitle">Inventory</h3></div>
+                <span class="iconbtn">+</span>
+              </div>
+            </div>
+            <div class="search">◌ <span style="color:var(--ink)">cable</span></div>
+            <div class="shead" style="margin-top:11px"><span>4 matches</span><span style="color:var(--primary)">▤ / ▦</span></div>
+            <div class="body mask" style="gap:0;margin-top:5px">
+              <div style="border-top:1px solid var(--line)">
+                <div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center">
+                  <span style="width:26px;height:26px;border-radius:var(--r-sm);background:var(--primary-soft);display:grid;place-items:center;flex:none">▦</span>
+                  <span style="flex:1;min-width:0">
+                    <span style="display:block;font-size:12.5px;font-weight:700">Cat6 patch cable, 300 m</span>
+                    <span style="display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:2px">SKU CAT6-300 · Bin A4</span>
+                  </span>
+                  <span style="text-align:right;flex:none">
+                    <span style="display:block;font-family:var(--mono);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums">300</span>
+                    <span style="display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted)">£14.00</span>
+                  </span>
+                </div>
+                <div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center">
+                  <span style="width:26px;height:26px;border-radius:var(--r-sm);background:var(--surface-alt);display:grid;place-items:center;flex:none">▤</span>
+                  <span style="flex:1;min-width:0">
+                    <span style="display:block;font-size:12.5px;font-weight:700">Cat5e cable, 100 m</span>
+                    <span style="display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:2px">SKU CAT5-100 · Bin A4</span>
+                  </span>
+                  <span style="text-align:right;flex:none">
+                    <span style="display:block;font-family:var(--mono);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums">72</span>
+                    <span style="display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted)">£8.40</span>
+                  </span>
+                </div>
+                <div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center">
+                  <span style="width:26px;height:26px;border-radius:var(--r-sm);background:var(--surface-alt);display:grid;place-items:center;flex:none">▤</span>
+                  <span style="flex:1;min-width:0">
+                    <span style="display:block;font-size:12.5px;font-weight:700">Cable tie, 200 mm</span>
+                    <span style="display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:2px">SKU TIE-200 · Bin C1</span>
+                  </span>
+                  <span style="text-align:right;flex:none">
+                    <span style="display:block;font-family:var(--mono);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums">1,400</span>
+                    <span style="display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted)">£0.04</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="composer" style="margin-bottom:9px"><span class="ph">Ask your inventory agent…</span><span class="send">↑</span></div>
+            <div class="tabbar" style="margin:0 -16px">
+              <span class="tab"><span class="ti">◈</span>Agent</span>
+              <span class="tab on"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> the dense list is now a true ledger — hairline rules instead of stacked cards, right-aligned tabular figures, and custom fields (<code style="font-family:var(--mono)">Bin</code>) shown inline so an imported spreadsheet still looks like the user’s own sheet.</p>
+      </li>
+
+      <!-- 09 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">09</span><span class="plate-name">Item detail</span><span class="plate-route">/inventory/[itemId]</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader" style="padding-top:4px">
+              <div class="arow">
+                <span class="iconbtn ghost" style="font-size:14px">←</span>
+                <span class="iconbtn ghost" style="font-size:14px">✎</span>
+              </div>
+            </div>
+            <div class="body mask" style="gap:11px">
+              <div class="hero-img" style="background:var(--primary-soft);color:var(--primary)">▦</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px">
+                  <span class="icat" style="color:var(--primary);margin:0">Electronics</span>
+                  <span class="pill listed">12 listed</span>
+                </div>
+                <h3 class="dtitle">Cat6 patch cable, 300 m</h3>
+              </div>
+              <dl class="attrs">
+                <div><dt>SKU</dt><dd>CAT6-300</dd></div>
+                <div><dt>Quantity</dt><dd>300 units</dd></div>
+                <div><dt>Unit price</dt><dd>£14.00</dd></div>
+                <div><dt>Line value</dt><dd>£4,200.00</dd></div>
+                <div><dt>Bin</dt><dd>A4</dd></div>
+                <div><dt>Supplier</dt><dd>Kelmar</dd></div>
+              </dl>
+            </div>
+            <div style="display:flex;gap:7px;padding-bottom:9px">
+              <button class="btn soft">Ask about this</button>
+              <button class="btn">Edit listing</button>
+            </div>
+            <div class="tabbar" style="margin:0 -16px">
+              <span class="tab"><span class="ti">◈</span>Agent</span>
+              <span class="tab on"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> added a derived <b>line value</b> (quantity × price) and an “Ask about this” route straight into the agent with the item in context — the detail screen was previously a dead end.</p>
+      </li>
+
+      <!-- 10 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">10</span><span class="plate-name">Add item</span><span class="plate-route">/inventory/add</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <div class="arow">
+                <div><p class="aeyebrow">New record</p><h3 class="atitle">Add item</h3></div>
+                <span class="iconbtn ghost" style="font-size:14px">✕</span>
+              </div>
+            </div>
+            <div class="body mask" style="gap:11px">
+              <div class="field">
+                <div class="flabel">Category</div>
+                <div class="chips" style="flex-wrap:wrap">
+                  <span class="chip on">Electronics</span><span class="chip">Diamonds</span><span class="chip">Real Estate</span><span class="chip">+ Custom</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="flabel">Name</div>
+                <div class="finput ph">e.g. Cat6 patch cable</div>
+              </div>
+              <div class="fgrid">
+                <div class="field"><div class="flabel">Quantity</div><div class="finput ph">0</div></div>
+                <div class="field"><div class="flabel">Unit</div><div class="finput ph">units</div></div>
+              </div>
+              <div class="fgrid">
+                <div class="field"><div class="flabel">Unit price</div><div class="finput ph">0.00</div></div>
+                <div class="field"><div class="flabel">Currency</div><div class="finput">GBP</div></div>
+              </div>
+              <div class="field">
+                <div class="flabel">Photo</div>
+                <div style="display:flex;gap:7px">
+                  <div style="flex:1;border:1px dashed var(--line);border-radius:var(--r-md);padding:13px;text-align:center;color:var(--muted);font-size:11px">Choose from library</div>
+                </div>
+              </div>
+              <div class="notice">New items are <b>private</b>. You choose how many units go public later.</div>
+            </div>
+            <button class="btn tall" style="margin-bottom:9px">Save item</button>
+            <div class="homebar"></div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> “Choose from library” replaces a camera affordance the app doesn’t have (photo library only — no <code style="font-family:var(--mono)">expo-camera</code>). The privacy default is stated at the point of creation rather than discovered later.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= MARKET ================= -->
+<section class="sect">
+  <div class="wrap">
+    <div class="sect-head"><span class="sect-num">04</span><h2>Market</h2></div>
+    <p class="sect-note">Industry groups and member listings. The marketplace is young, so these screens are designed to be honest at zero liquidity rather than to imply a crowd that isn’t there yet.</p>
+
+    <ul class="plates">
+
+      <!-- 11 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">11</span><span class="plate-name">Market</span><span class="plate-route">/market</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <div class="arow">
+                <div><p class="aeyebrow">Community Market</p><h3 class="atitle">Find stock through your network</h3></div>
+                <span class="iconbtn">+</span>
+              </div>
+            </div>
+            <div class="search">◌ <span>Search industries or products</span></div>
+            <div class="notice" style="margin-top:9px">Listings come from other businesses in your groups. <b>Only the units you list are visible.</b></div>
+            <div class="body mask" style="margin-top:10px">
+              <div class="shead"><span>Industry groups</span></div>
+              <div class="gcard">
+                <div class="gtop">
+                  <div>
+                    <div class="gname">Electronics &amp; components</div>
+                    <div class="gmeta">128 members · 42 listings</div>
+                  </div>
+                  <span class="gmatch">6 matches</span>
+                </div>
+                <button class="btn soft" style="margin-top:9px;min-height:34px">Joined</button>
+              </div>
+              <div class="gcard">
+                <div class="gtop">
+                  <div>
+                    <div class="gname">Gemstones &amp; jewellery</div>
+                    <div class="gmeta">64 members · 18 listings</div>
+                  </div>
+                  <span class="gmatch">2 matches</span>
+                </div>
+                <button class="btn" style="margin-top:9px;min-height:34px">Join group</button>
+              </div>
+            </div>
+            <div class="tabbar" style="margin:0 -16px">
+              <span class="tab"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab on"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> the coral “N inventory matches” badge now explains itself — it counts <b>your</b> stock that fits that group, which is the reason to join. Listing counts sit beside member counts so an empty group reads as empty rather than as a failed screen.</p>
+      </li>
+
+      <!-- 12 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">12</span><span class="plate-name">Listing detail</span><span class="plate-route">/market/[postId]</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader" style="padding-top:4px">
+              <div class="arow"><span class="iconbtn ghost" style="font-size:14px">←</span></div>
+            </div>
+            <div class="body mask" style="gap:11px">
+              <div class="hero-img" style="background:var(--accent-soft);color:var(--accent)">◆</div>
+              <div>
+                <span class="icat" style="color:var(--accent)">Diamonds</span>
+                <h3 class="dtitle" style="margin-top:4px">Round brilliant, 1.2 ct</h3>
+              </div>
+              <div class="row" style="padding:9px">
+                <span class="avatar" style="background:var(--primary)">NG</span>
+                <span class="rmeta">
+                  <span class="rname">Northstar Goods</span>
+                  <span class="rprev">Gemstones &amp; jewellery</span>
+                </span>
+              </div>
+              <dl class="attrs">
+                <div><dt>Available</dt><dd>6 of 40</dd></div>
+                <div><dt>Price</dt><dd>£2,480 / ct</dd></div>
+                <div><dt>Cut</dt><dd>Excellent</dd></div>
+                <div><dt>Clarity</dt><dd>VS1</dd></div>
+              </dl>
+            </div>
+            <button class="btn tall" style="margin-bottom:9px">Message seller</button>
+            <div class="tabbar" style="margin:0 -16px">
+              <span class="tab"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab on"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> “6 of 40” makes partial listing legible from the buyer’s side too. There is no checkout or offer flow in the app, so the only action is the one that exists — opening a private thread.</p>
+      </li>
+
+      <!-- 13 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">13</span><span class="plate-name">Group</span><span class="plate-route">/communities/[id]</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <div class="arow">
+                <div><p class="aeyebrow">Industry group</p><h3 class="atitle">Electronics &amp; components</h3>
+                  <p class="asub">128 members · 42 listings</p></div>
+                <span class="iconbtn">+</span>
+              </div>
+            </div>
+            <div class="chips">
+              <span class="chip on">All</span><span class="chip">Wanted</span><span class="chip">For sale</span>
+            </div>
+            <div class="body mask" style="margin-top:9px">
+              <div class="gcard">
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:7px">
+                  <span class="avatar" style="width:26px;height:26px;font-size:9px;background:var(--accent)">MW</span>
+                  <span style="font-size:11.5px;font-weight:700">Midwest Cabling</span>
+                  <span class="pill" style="background:var(--accent-soft);color:#B14A31;margin-left:auto">Wanted</span>
+                </div>
+                <div style="font-size:12.5px;font-weight:650;line-height:1.35">Looking for Cat6 in bulk — 500 m+</div>
+                <div class="gmeta" style="margin-top:6px">Qty 500 m · Budget up to £6,000</div>
+              </div>
+              <div class="gcard">
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:7px">
+                  <span class="avatar" style="width:26px;height:26px;font-size:9px;background:var(--primary)">NG</span>
+                  <span style="font-size:11.5px;font-weight:700">Northstar Goods</span>
+                  <span class="pill synced" style="margin-left:auto">For sale</span>
+                </div>
+                <div style="font-size:12.5px;font-weight:650;line-height:1.35">Clearing 240 USB-C hubs, 8-port</div>
+                <div class="gmeta" style="margin-top:6px">Qty 240 · £74.00 / unit</div>
+              </div>
+            </div>
+            <div class="tabbar" style="margin:0 -16px">
+              <span class="tab"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab on"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> wanted-vs-for-sale is now carried by a state pill rather than by reading the post body, so a buyer scanning a group can tell demand from supply at a glance.</p>
+      </li>
+
+      <!-- 14 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">14</span><span class="plate-name">New request</span><span class="plate-route">/requests/new</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <div class="arow">
+                <div><p class="aeyebrow">Post to a group</p><h3 class="atitle">What are you looking for?</h3></div>
+                <span class="iconbtn ghost" style="font-size:14px">✕</span>
+              </div>
+            </div>
+            <div class="body mask" style="gap:11px">
+              <div class="field">
+                <div class="flabel">Post to</div>
+                <div class="chips" style="flex-wrap:wrap">
+                  <span class="chip on">Electronics</span><span class="chip">Gemstones</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="flabel">What you need</div>
+                <div class="finput ph" style="min-height:62px">e.g. Cat6 in bulk, 500 m+</div>
+              </div>
+              <div class="fgrid">
+                <div class="field"><div class="flabel">Quantity</div><div class="finput ph">500</div></div>
+                <div class="field"><div class="flabel">Max budget</div><div class="finput ph">6,000</div></div>
+              </div>
+              <div class="notice">Members reply in a <b>private thread</b> — your request is public, your inventory isn’t.</div>
+            </div>
+            <button class="btn tall" style="margin-bottom:9px">Post request</button>
+            <div class="homebar"></div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> spells out the privacy boundary at the moment of posting — the request is public, the stock behind it is not. That distinction is the app’s whole trust model.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= MESSAGES ================= -->
+<section class="sect">
+  <div class="wrap">
+    <div class="sect-head"><span class="sect-num">05</span><h2>Messages</h2></div>
+    <p class="sect-note">Private one-to-one threads, realtime. The agent can draft an opening message into your input — you edit and send it. It never sends on your behalf, and the design says so.</p>
+
+    <ul class="plates">
+
+      <!-- 15 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">15</span><span class="plate-name">Conversations</span><span class="plate-route">/messages</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <p class="aeyebrow">Private network</p>
+              <h3 class="atitle">Messages</h3>
+              <p class="asub">Your conversations and negotiations.</p>
+            </div>
+            <div class="body mask" style="margin-top:4px">
+              <div class="row">
+                <span class="avatar" style="background:var(--primary)">NG</span>
+                <span class="rmeta">
+                  <span class="rname">Northstar Goods</span>
+                  <span class="rprev">Can you do £2,300 on the 1.2 ct?</span>
+                </span>
+                <span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+                  <span class="rtime">09:12</span>
+                  <span class="unread">2</span>
+                </span>
+              </div>
+              <div class="row">
+                <span class="avatar" style="background:var(--accent)">MW</span>
+                <span class="rmeta">
+                  <span class="rname">Midwest Cabling</span>
+                  <span class="rprev"><span style="color:var(--primary);font-weight:650">Draft:</span> We hold 300 m of Cat6…</span>
+                </span>
+                <span class="rtime">Tue</span>
+              </div>
+              <div class="row">
+                <span class="avatar" style="background:var(--muted)">KL</span>
+                <span class="rmeta">
+                  <span class="rname">Kelmar Ltd</span>
+                  <span class="rprev">Thanks — we’ll take the lot.</span>
+                </span>
+                <span class="rtime">12 Mar</span>
+              </div>
+            </div>
+            <div class="tabbar" style="margin:0 -16px">
+              <span class="tab"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab on"><span class="ti">✉</span>Messages</span>
+              <span class="tab"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> the preview prefix now reads <b>Draft:</b> rather than “Agent:”. The agent writes into your input and stops — labelling it “Agent:” implied a message had been sent for you, which would be the single most damaging misunderstanding in a negotiation app.</p>
+      </li>
+
+      <!-- 16 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">16</span><span class="plate-name">Thread</span><span class="plate-route">/chat/[conversationId]</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader" style="padding-top:4px">
+              <div class="arow" style="align-items:center">
+                <span class="iconbtn ghost" style="font-size:14px">←</span>
+                <span style="flex:1;text-align:center">
+                  <span style="display:block;font-size:13.5px;font-weight:750;letter-spacing:-.01em">Northstar Goods</span>
+                  <span style="display:block;font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.06em">PRIVATE CONVERSATION</span>
+                </span>
+                <span style="width:34px"></span>
+              </div>
+            </div>
+            <div class="notice" style="display:flex;gap:7px;align-items:center">
+              <span style="font-size:14px">◆</span>
+              <span>Round brilliant, 1.2 ct · <b>6 available</b></span>
+            </div>
+            <div class="transcript mask" style="margin-top:9px">
+              <div class="bubble them">Saw your listing — are the 6 still available?</div>
+              <div class="bubble me">They are. £2,480 per carat.</div>
+              <div class="bubble them">Can you do £2,300 on the 1.2 ct?</div>
+              <div class="bubble agent">
+                <div class="agent-tag">Drafted for you · not sent</div>
+                £2,300 works if you take all six. Shall I hold them for 48 hours?
+                <div style="display:flex;gap:6px;margin-top:8px">
+                  <button class="btn ghost" style="min-height:28px;font-size:11px">Discard</button>
+                  <button class="btn" style="min-height:28px;font-size:11px">Use draft</button>
+                </div>
+              </div>
+            </div>
+            <div class="composer" style="margin-top:9px">
+              <span style="color:var(--primary);font-size:14px">◈</span>
+              <span class="ph">Write a private message</span>
+              <span class="send">↑</span>
+            </div>
+            <div class="homebar"></div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> the agent draft is now visibly <b>not sent</b> — pale sage, an explicit label, and Discard / Use draft. Previously a drafted message looked identical to a sent one the moment it landed in the input.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section class="sect">
+  <div class="wrap">
+    <div class="sect-head"><span class="sect-num">06</span><h2>Profile</h2></div>
+    <p class="sect-note">Business identity and sync state. Because the only identity is an anonymous device session, this is also where the app has to be honest about what happens if the device is lost.</p>
+
+    <ul class="plates">
+
+      <!-- 17 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">17</span><span class="plate-name">Business profile</span><span class="plate-route">/profile</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <div class="arow">
+                <div><p class="aeyebrow">Business profile</p></div>
+                <span class="pill synced">● Synced</span>
+              </div>
+            </div>
+            <div class="body mask" style="gap:12px">
+              <div style="display:flex;gap:11px;align-items:center">
+                <span class="plogo" style="background:var(--primary-soft);color:var(--primary)">◳</span>
+                <span>
+                  <span style="display:block;font-size:17px;font-weight:780;letter-spacing:-.02em">Northline Supply</span>
+                  <span style="display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px">ELECTRONICS · SINCE 2019</span>
+                </span>
+              </div>
+              <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0">
+                Trade supplier of networking and cabling components to installers across the north-west.
+              </p>
+              <div class="metrics">
+                <div class="metric"><div class="val">34</div><div class="lab">Inventory items</div></div>
+                <div class="metric"><div class="val">2</div><div class="lab">Groups joined</div></div>
+              </div>
+              <dl class="attrs">
+                <div><dt>Email</dt><dd>trade@northline.co</dd></div>
+                <div><dt>Storage</dt><dd>This device + cloud</dd></div>
+              </dl>
+              <div class="notice">Your account is tied to this device. <b>Add an email</b> so we can help you recover your inventory if you lose it.</div>
+            </div>
+            <button class="btn ghost tall" style="margin-bottom:9px">Edit business profile</button>
+            <div class="tabbar" style="margin:0 -16px">
+              <span class="tab"><span class="ti">◈</span>Agent</span>
+              <span class="tab"><span class="ti">▤</span>Inventory</span>
+              <span class="tab"><span class="ti">◎</span>Market</span>
+              <span class="tab"><span class="ti">✉</span>Messages</span>
+              <span class="tab on"><span class="ti">◐</span>Profile</span>
+            </div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> the sync pill is now a labelled state, not a bare colour, and the device-session risk is stated plainly. This is the app’s sharpest sharp edge — anonymous auth means a lost device is lost data — so it belongs on the surface, not in a support thread.</p>
+      </li>
+
+      <!-- 18 -->
+      <li class="plate">
+        <div class="plate-cap"><span class="plate-no">18</span><span class="plate-name">Edit profile</span><span class="plate-route">/profile/edit</span></div>
+        <div class="device"><div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span class="bat"></span></span></div>
+          <div class="view">
+            <div class="aheader">
+              <div class="arow">
+                <div><p class="aeyebrow">Business profile</p><h3 class="atitle">Edit profile</h3></div>
+                <span class="iconbtn ghost" style="font-size:14px">✕</span>
+              </div>
+            </div>
+            <div class="body mask" style="gap:11px">
+              <div class="field">
+                <div class="flabel">Logo</div>
+                <div style="display:flex;gap:9px;align-items:center">
+                  <span class="plogo" style="background:var(--primary-soft);color:var(--primary);width:46px;height:46px;font-size:19px">◳</span>
+                  <button class="btn ghost" style="min-height:34px;width:auto;padding:0 12px">Choose from library</button>
+                </div>
+              </div>
+              <div class="field"><div class="flabel">Business name</div><div class="finput">Northline Supply</div></div>
+              <div class="field"><div class="flabel">Industry</div>
+                <div class="chips" style="flex-wrap:wrap"><span class="chip on">Electronics</span><span class="chip">Diamonds</span><span class="chip">Other</span></div>
+              </div>
+              <div class="field"><div class="flabel">Description</div><div class="finput" style="min-height:56px;font-size:12px;line-height:1.45">Trade supplier of networking and cabling components…</div></div>
+              <div class="field"><div class="flabel">Contact email</div><div class="finput">trade@northline.co</div></div>
+            </div>
+            <div style="display:flex;gap:7px;padding-bottom:9px">
+              <button class="btn ghost">Cancel</button>
+              <button class="btn">Save changes</button>
+            </div>
+            <div class="homebar"></div>
+          </div>
+        </div></div>
+        <p class="plate-fix"><b>Changed:</b> paired Cancel with Save so the modal has a non-destructive exit, and matched the logo picker label to the real photo-library-only capability.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= SYSTEM CHANGES ================= -->
+<section class="sect">
+  <div class="wrap">
+    <div class="sect-head"><span class="sect-num">07</span><h2>What changed, system-wide</h2></div>
+    <p class="sect-note">Cross-cutting fixes applied to every screen above, each traceable to something in the current build.</p>
+
+    <div class="changelog">
+      <div class="cl-item">
+        <h3>One palette, actually applied</h3>
+        <p>The stat tiles shipped hardcoded <code>#246BFD</code> blue, <code>#0F766E</code> teal and <code>#A15C00</code> amber, and several components used cool greys (<code>#111827</code>, <code>#687083</code>) instead of the warm ink in <code>theme.ts</code>. Everything here derives from the twelve tokens in <code>src/theme.ts</code> — no other colour appears.</p>
+      </div>
+      <div class="cl-item">
+        <h3>Coral means “you must decide”</h3>
+        <p>Green plus coral risks reading as decoration. Coral is now restricted to decisions and attention — proposal cards, unread badges, inventory-match counts — so it never competes with the green product chrome. Everything structural is green, sage or ink.</p>
+      </div>
+      <div class="cl-item">
+        <h3>Numbers are set as data</h3>
+        <p>Quantities, prices, values, SKUs and timestamps use a monospace face with <code>tabular-nums</code>. Figures line up down a column, and an inventory app finally reads like a ledger instead of a feed.</p>
+      </div>
+      <div class="cl-item">
+        <h3>Private-by-default is visible</h3>
+        <p>Every item carries <b>Private</b> or <b>N listed</b>, and partial listings show “12 of 300” on both sides of the market. Users can’t trust a marketplace they can’t audit at a glance.</p>
+      </div>
+      <div class="cl-item">
+        <h3>Drafted ≠ sent</h3>
+        <p>Agent-written negotiation messages are styled as unsent drafts with explicit Discard / Use draft actions, and the conversation list says <b>Draft:</b> rather than <b>Agent:</b> — the app never sends on your behalf and must never look like it did.</p>
+      </div>
+      <div class="cl-item">
+        <h3>Confirmation is one pattern</h3>
+        <p>Imports used a native OS alert while agent writes used an in-app card. Both are now the same proposal card, itemising what changes and what stays private, so “nothing happens without your approval” is a visual rule rather than a promise.</p>
+      </div>
+      <div class="cl-item">
+        <h3>Empty states do work</h3>
+        <p>The agent’s first run no longer offers suggestion chips that fail against an empty inventory — it names the one required step and gives both routes to it.</p>
+      </div>
+      <div class="cl-item">
+        <h3>Nothing depicted that doesn’t exist</h3>
+        <p>No camera capture, barcode scanning, offers or checkout, low-stock alerts, integrations, teams, or sign-in appear anywhere — none are implemented. The multi-currency tile still refuses to invent a combined total, matching the real <code>Value split</code> behaviour.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="mono">STOCK TALK · 18 SCREENS · PALETTE FROM src/theme.ts</p>
+    <p style="margin:9px 0 0;max-width:64ch">
+      Static design mockups — no app code changed. Screens mirror the routes and copy in the current
+      build; every claim was checked against the source before being drawn.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
